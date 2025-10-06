@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MPI Run spotify_mpi (exe em c\\)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "C:\\Program Files\\Microsoft MPI\\Bin\\mpiexec.exe",
+      "args": ["-n", "16", ".\\c\\spotify_mpi.exe", "--csv", ".\\spotify_millsongdata.csv", "--top", "50"],
+      "cwd": "C:\\Users\\Paslauski\\Desktop\\unijui\\Programacao_paralela\\Trab 02",
+      "console": "integratedTerminal"
+    }
+  ]
+}

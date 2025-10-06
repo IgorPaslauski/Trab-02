@@ -1,0 +1,101 @@
+artist,song,link,predicted_sentiment
+ABBA,Ahe's My Kind Of Girl,/a/abba/ahes+my+kind+of+girl_20598417.html,Positiva
+ABBA,"Andante, Andante",/a/abba/andante+andante_20002708.html,Positiva
+ABBA,As Good As New,/a/abba/as+good+as+new_20003033.html,Positiva
+ABBA,Bang,/a/abba/bang_20598415.html,Positiva
+ABBA,Bang-A-Boomerang,/a/abba/bang+a+boomerang_20002668.html,Positiva
+ABBA,Burning My Bridges,/a/abba/burning+my+bridges_20003011.html,Negativa
+ABBA,Cassandra,/a/abba/cassandra_20002811.html,Negativa
+ABBA,Chiquitita,/a/abba/chiquitita_20002978.html,Negativa
+ABBA,Crazy World,/a/abba/crazy+world_20003013.html,Negativa
+ABBA,Crying Over You,/a/abba/crying+over+you_20177611.html,Negativa
+ABBA,Dance,/a/abba/dance_10001507.html,Negativa
+ABBA,Dancing Queen,/a/abba/dancing+queen_20002554.html,Positiva
+ABBA,Disillusion,/a/abba/disillusion_20002786.html,Negativa
+ABBA,Does Your Mother Know,/a/abba/does+your+mother+know_20003035.html,Neutra
+ABBA,Dream World,/a/abba/dream+world_20003014.html,Positiva
+ABBA,Dum Dum Diddle,/a/abba/dum+dum+diddle_20002555.html,Negativa
+ABBA,Eagle,/a/abba/eagle_20002818.html,Positiva
+ABBA,Every Good Man,/a/abba/every+good+man_20336091.html,Negativa
+ABBA,Fernando,/a/abba/fernando_20002896.html,Positiva
+ABBA,Fernando (In Spanish),/a/abba/fernando+in+spanish_20930420.html,Positiva
+ABBA,Free As A Bumble Bee,/a/abba/free+as+a+bumble+bee_20003016.html,Negativa
+ABBA,From A Twinkling Star To A Passing Angel,/a/abba/from+a+twinkling+star+to+a+passing+angel_21001358.html,Negativa
+ABBA,Gimme Gimme Gimme,/a/abba/gimme+gimme+gimme_10001506.html,Negativa
+ABBA,Givin' A Little Bit More,/a/abba/givin+a+little+bit+more_20003017.html,Positiva
+ABBA,Gonna Sing You My Lovesong,/a/abba/gonna+sing+you+my+lovesong_20002968.html,Positiva
+ABBA,Hamlet III,/a/abba/hamlet+iii_20598413.html,Negativa
+ABBA,Happy Hawaii,/a/abba/happy+hawaii_20002727.html,Positiva
+ABBA,Happy New Year,/a/abba/happy+new+year_20002925.html,Neutra
+ABBA,He Is Your Brother,/a/abba/he+is+your+brother_20002698.html,Positiva
+ABBA,Head Over Heels,/a/abba/head+over+heels_20002768.html,Positiva
+ABBA,Here We'll Stay,/a/abba/here+well+stay_20598412.html,Positiva
+ABBA,Hey Hey Helen,/a/abba/hey+hey+helen_20002518.html,Negativa
+ABBA,Hole In Your Soul,/a/abba/hole+in+your+soul_20002873.html,Negativa
+ABBA,"Honey, Honey",/a/abba/honey+honey_20003047.html,Positiva
+ABBA,I Am Just A Girl,/a/abba/i+am+just+a+girl_20002700.html,Negativa
+ABBA,I Am The City,/a/abba/i+am+the+city_20003020.html,Positiva
+ABBA,"I Do, I Do, I Do, I Do, I Do",/a/abba/i+do+i+do+i+do+i+do+i+do_20002884.html,Positiva
+ABBA,I Have A Dream,/a/abba/i+have+a+dream_20002830.html,Positiva
+ABBA,I Let The Music Speak,/a/abba/i+let+the+music+speak_20003002.html,Neutra
+ABBA,I Saw It In The Mirror,/a/abba/i+saw+it+in+the+mirror_20002789.html,Negativa
+ABBA,I Wonder (Departure),/a/abba/i+wonder+departure_20539221.html,Neutra
+ABBA,I Wonder (Departure) [Live],/a/abba/i+wonder+departure+live_20960425.html,Positiva
+ABBA,If It Wasn't For The Nights,/a/abba/if+it+wasnt+for+the+nights_20003038.html,Negativa
+ABBA,I'm A Marionette,/a/abba/im+a+marionette_20002875.html,Negativa
+ABBA,I've Been Waiting For You,/a/abba/ive+been+waiting+for+you_20002832.html,Positiva
+ABBA,Juper Jrouper,/a/abba/juper+jrouper_20598410.html,Positiva
+ABBA,Just A Notion,/a/abba/just+a+notion_20226425.html,Positiva
+ABBA,King Kong Song,/a/abba/king+kong+song_20003048.html,Positiva
+ABBA,Kisses Of Fire,/a/abba/kisses+of+fire_20002926.html,Positiva
+ABBA,Knowing Me Knowing You,/a/abba/knowing+me+knowing+you_20002654.html,Negativa
+ABBA,Lay All Your Love On Me,/a/abba/lay+all+your+love+on+me_20002834.html,Negativa
+ABBA,Like An Angel Passing Through My Room,/a/abba/like+an+angel+passing+through+my+room_20002835.html,Neutra
+ABBA,Love Has It's Ways,/a/abba/love+has+its+ways_20248144.html,Negativa
+ABBA,Love Isn't Easy,/a/abba/love+isnt+easy_10001315.html,Neutra
+ABBA,Lovelight,/a/abba/lovelight_20002837.html,Positiva
+ABBA,Lovers,/a/abba/lovers_10001503.html,Positiva
+ABBA,Mamma Mia,/a/abba/mamma+mia_20002675.html,Negativa
+ABBA,Man In The Middle,/a/abba/man+in+the+middle_20002522.html,Neutra
+ABBA,Me And Bobby And Bobby's Brother,/a/abba/me+and+bobby+and+bobbys+brother_20539218.html,Positiva
+ABBA,Me And I,/a/abba/me+and+i_20251589.html,Negativa
+ABBA,Merry-Go-Round,/a/abba/merry+go+round_20003023.html,Negativa
+ABBA,Midnight Special,/a/abba/midnight+special_20002840.html,Negativa
+ABBA,Money Money Money,/a/abba/money+money+money_20002987.html,Negativa
+ABBA,Move On,/a/abba/move+on_20002971.html,Positiva
+ABBA,"My Love, My Life",/a/abba/my+love+my+life_20002559.html,Negativa
+ABBA,My Mama Said,/a/abba/my+mama+said_20003049.html,Negativa
+ABBA,"Nina, Pretty Ballerina",/a/abba/nina+pretty+ballerina_20002792.html,Positiva
+ABBA,On And On And On,/a/abba/on+on+on_20002748.html,Neutra
+ABBA,"One Man, One Woman",/a/abba/one+man+one+woman_20002717.html,Negativa
+ABBA,One Of Us,/a/abba/one+of+us_20002610.html,Negativa
+ABBA,Our Last Summer,/a/abba/our+last+summer_20002942.html,Positiva
+ABBA,People Need Love,/a/abba/people+need+love_20002847.html,Positiva
+ABBA,Pick A Bale Of Cotton,/a/abba/pick+a+bale+of+cotton_20002848.html,Neutra
+ABBA,Put On Your White Sombrero,/a/abba/put+on+your+white+sombrero_20003024.html,Negativa
+ABBA,Reina Danzante,/a/abba/reina+danzante_20307814.html,Positiva
+ABBA,Rikky Rock'n'Roller,/a/abba/rikky+rocknroller_20598408.html,Positiva
+ABBA,Ring Ring,/a/abba/ring+ring_20002928.html,Negativa
+ABBA,Rock Me,/a/abba/rock+me_20002943.html,Positiva
+ABBA,Rock 'n Roll Band,/a/abba/rock+n+roll+band_20002796.html,Positiva
+ABBA,Rubber Ball Man,/a/abba/rubber+ball+man_20301687.html,Positiva
+ABBA,S. O. S.,/a/abba/s+o+s_20002640.html,Negativa
+ABBA,Should I Laugh Or Cry,/a/abba/should+i+laugh+or+cry_20003026.html,Negativa
+ABBA,Sitting In The Palmtree,/a/abba/sitting+in+the+palmtree_20003051.html,Positiva
+ABBA,Slipping Through My Fingers,/a/abba/slipping+through+my+fingers_20003005.html,Negativa
+ABBA,So Long,/a/abba/so+long_20002974.html,Negativa
+ABBA,Soldiers,/a/abba/soldiers_20003006.html,Negativa
+ABBA,SOS,/a/abba/sos_20957357.html,Negativa
+ABBA,Summer Night City,/a/abba/summer+night+city_10001456.html,Positiva
+ABBA,Suzy-Hang-Around,/a/abba/suzy+hang+around_20003052.html,Negativa
+ABBA,Take A Chance,/a/abba/take+a+chance_20317527.html,Negativa
+ABBA,Take A Chance On Me,/a/abba/take+a+chance+on+me_20002736.html,Positiva
+ABBA,Thank You For The Music,/a/abba/thank+you+for+the+music_20002662.html,Positiva
+ABBA,That's Me,/a/abba/thats+me_20002861.html,Neutra
+ABBA,The Day Before You Came,/a/abba/the+day+before+you+came_20002779.html,Neutra
+ABBA,The King Has Lost His Crown,/a/abba/the+king+has+lost+his+crown_20002945.html,Negativa
+ABBA,The Name Of The Game,/a/abba/the+name+of+the+game_20002863.html,Positiva
+ABBA,The Piper,/a/abba/the+piper_20002946.html,Positiva
+ABBA,The Visitors,/a/abba/the+visitors_20002864.html,Negativa
+ABBA,The Way Old Friends Do,/a/abba/the+way+old+friends+do_20002573.html,Positiva
+ABBA,The Winner Takes It All,/a/abba/the+winner+takes+it+all_20002664.html,Negativa

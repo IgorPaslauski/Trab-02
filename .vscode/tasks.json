@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MPI: Build (C)",
+      "type": "shell",
+      "command": "cl",
+      "args": [
+        "/O2",
+        "/EHsc",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/I",
+        "C:\\Program Files (x86)\\Microsoft SDKs\\MPI\\Include",
+        "c\\spotify_mpi.c",
+        "/link",
+        "/LIBPATH:C:\\Program Files (x86)\\Microsoft SDKs\\MPI\\Lib\\x64",
+        "msmpi.lib"
+      ],
+      "options": { "cwd": "C:\\Users\\Paslauski\\Desktop\\unijui\\Programacao_paralela\\Trab 02" },
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "MPI: Run (mpiexec)",
+      "type": "shell",
+      "command": "mpiexec",
+      "args": ["-n", "16", ".\\c\\spotify_mpi.exe", "--csv", ".\\spotify_millsongdata.csv", "--top", "50"],
+      "options": { "cwd": "C:\\Users\\Paslauski\\Desktop\\unijui\\Programacao_paralela\\Trab 02" },
+      "dependsOn": ["MPI: Build (C)"],
+      "problemMatcher": []
+    }
+  ]
+}
