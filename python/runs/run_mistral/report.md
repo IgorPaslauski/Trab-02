@@ -3,20 +3,20 @@
 ## Resumo
 
 - Modelo: mistral
-- Amostras: 100
+- Amostras: 1000
 
 ## Contagem por classe
 
-- Positiva: 45
-- Neutra: 11
-- Negativa: 44
+- Positiva: 506
+- Neutra: 91
+- Negativa: 403
 
 
 ## Métricas de desempenho
 
-- Tempo médio por amostra (s): 0.7553079628944397
-- Mín: 0.42411279678344727
-- Máx: 1.180840253829956
+- Tempo médio por amostra (s): 0.5662993068695068
+- Mín: 0.325685977935791
+- Máx: 1.337306261062622
 
 ## Observações
 

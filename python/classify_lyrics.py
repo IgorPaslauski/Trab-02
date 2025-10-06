@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+Classificação de sentimento (Positiva/Neutra/Negativa) de letras de música usando um LLM local via Ollama.
+Gera predições em CSV/JSONL, métricas, gráfico de barras e um relatório em Markdown.
+"""
+
 import argparse
 import csv
 import json
 import os
-import re
 import sys
 import time
 from datetime import datetime
@@ -11,111 +17,150 @@ from typing import Dict, Tuple, Optional
 
 import pandas as pd
 
-# Optional imports (handled gracefully if missing at runtime)
+# Dependência opcional: ollama
 try:
-    import ollama  # pip install ollama
-    HAS_OLLAMA = True
+    import ollama  # noqa: F401
+    TEM_OLLAMA = True
 except Exception:
-    HAS_OLLAMA = False
+    TEM_OLLAMA = False
 
-# Fallback HTTP client if preferred
+# Dependência opcional: requests
 try:
-    import requests
-    HAS_REQUESTS = True
+    import requests  # noqa: F401
+    TEM_REQUESTS = True
 except Exception:
-    HAS_REQUESTS = False
+    TEM_REQUESTS = False
 
+# Funções utilitárias externas (mantenha os nomes originais do módulo para não quebrar importações)
 from utils import (
-    call_ollama_chat,
-    parse_label,
-    ensure_dir,
-    save_bar_chart,
+    call_ollama_chat,   # chamada ao LLM (Ollama)
+    parse_label,        # parser para extrair a classe da resposta
+    ensure_dir,         # garante existência de diretório
+    save_bar_chart,     # salva gráfico de barras simples
 )
 
+ROTULOS_VALIDOS = ["Positiva", "Neutra", "Negativa"]
 
-VALID_LABELS = ["Positiva", "Neutra", "Negativa"]
 
-
-def classify_row(text: str, model: str, base_url: Optional[str], system_prompt_path: str, temperature: float, seed: Optional[int], request_timeout: float) -> Tuple[str, Dict]:
+def classificar_linha(
+    texto: str,
+    modelo: str,
+    base_url: Optional[str],
+    caminho_prompt_sistema: str,
+    temperatura: float,
+    semente: Optional[int],
+    tempo_limite: float
+) -> Tuple[str, Dict]:
     """
-    Returns (label, raw_info_dict). raw_info_dict contains timing and token info if available.
-    """
-    with open(system_prompt_path, "r", encoding="utf-8") as f:
-        system_prompt = f.read()
+    Classifica uma única letra de música em {Positiva, Neutra, Negativa} usando um LLM local.
 
-    user_prompt = f"""Classifique o sentimento desta letra de música em exatamente UMA das opções: Positiva, Neutra ou Negativa.
+    Parâmetros:
+        texto: conteúdo (letra) a ser classificado.
+        modelo: nome do modelo no Ollama (ex.: 'mistral', 'qwen2.5:7b-instruct').
+        base_url: URL do servidor Ollama (ex.: http://127.0.0.1:11434).
+        caminho_prompt_sistema: caminho para o arquivo de prompt do sistema.
+        temperatura: temperatura do modelo (0 a 1).
+        semente: semente para reprodutibilidade (se suportado).
+        tempo_limite: timeout por amostra (segundos).
+
+    Retorna:
+        (rotulo, informacoes) onde:
+            rotulo: 'Positiva' | 'Neutra' | 'Negativa'
+            informacoes: dicionário com metadados (tempos, resposta bruta, métricas do Ollama etc.).
+    """
+    # Lê o prompt do sistema
+    with open(caminho_prompt_sistema, "r", encoding="utf-8") as f:
+        prompt_sistema = f.read()
+
+    # Prompt do usuário
+    prompt_usuario = f"""Classifique o sentimento desta letra de música em exatamente UMA das opções: Positiva, Neutra ou Negativa.
 Responda no formato JSON com a chave "classe" apenas.
 
 LETRA:
 \"\"\"
-{text.strip()}
-\"\"\"
+{texto.strip()}
+\"\"\" 
 """
 
-    started = time.time()
-    resp, meta = call_ollama_chat(
-        model=model,
+    inicio = time.time()
+    resposta, meta = call_ollama_chat(
+        model=modelo,
         base_url=base_url,
-        system_prompt=system_prompt,
-        user_prompt=user_prompt,
-        temperature=temperature,
-        seed=seed,
-        request_timeout=request_timeout,
+        system_prompt=prompt_sistema,
+        user_prompt=prompt_usuario,
+        temperature=temperatura,
+        seed=semente,
+        request_timeout=tempo_limite,
     )
-    ended = time.time()
+    fim = time.time()
 
-    raw_text = resp if isinstance(resp, str) else json.dumps(resp, ensure_ascii=False)
-    label = parse_label(raw_text, VALID_LABELS)
+    # Garante string
+    texto_bruto = resposta if isinstance(resposta, str) else json.dumps(resposta, ensure_ascii=False)
+
+    # Extrai rótulo alvo
+    rotulo = parse_label(texto_bruto, ROTULOS_VALIDOS)
 
     info = {
-        "inference_started": started,
-        "inference_ended": ended,
-        "inference_seconds": ended - started,
-        "raw_response": raw_text,
+        "inference_started": inicio,
+        "inference_ended": fim,
+        "inference_seconds": fim - inicio,
+        "raw_response": texto_bruto,
     }
     if meta:
         info.update(meta)
-    return label, info
+
+    return rotulo, info
 
 
-def main():
-    ap = argparse.ArgumentParser(description="Classificação de sentimento (Positiva/Neutra/Negativa) de letras usando um LLM local via Ollama (ex: mistral).")
-    ap.add_argument("--csv", required=True, help="Caminho para o CSV com colunas: artist,song,link,text")
-    ap.add_argument("--model", default="mistral", help="Nome do modelo no Ollama (ex.: 'mistral', 'mistral:instruct', 'qwen2.5:7b-instruct', etc.)")
-    ap.add_argument("--base-url", default=None, help="URL do servidor do Ollama. Padrão: http://127.0.0.1:11434")
-    ap.add_argument("--outdir", default="runs/run_" + datetime.now().strftime("%Y%m%d_%H%M%S"), help="Diretório de saída para resultados.")
-    ap.add_argument("--temperature", type=float, default=0.0, help="Temperatura do modelo (0 a 1).")
-    ap.add_argument("--seed", type=int, default=7, help="Semente de geração para reprodutibilidade (se suportado).")
-    ap.add_argument("--timeout", type=float, default=120.0, help="Timeout em segundos por amostra.")
-    ap.add_argument("--limit", type=int, default=None, help="Opcional: processar somente as N primeiras linhas.")
-    args = ap.parse_args()
+def principal():
+    """
+    Pipeline completo:
+      1) Lê CSV de entrada (colunas: artist, song, link, text)
+      2) Classifica cada linha com o LLM
+      3) Consolida métricas e salva saídas (CSV/JSONL/JSON/PNG/MD)
+    """
+    parser = argparse.ArgumentParser(
+        description="Classificação de sentimento (Positiva/Neutra/Negativa) de letras usando um LLM local via Ollama (ex.: mistral)."
+    )
+    parser.add_argument("--csv", required=True, help="Caminho para o CSV com colunas: artist,song,link,text")
+    parser.add_argument("--model", default="mistral", help="Nome do modelo no Ollama (ex.: 'mistral', 'mistral:instruct', 'qwen2.5:7b-instruct')")
+    parser.add_argument("--base-url", default=None, help="URL do servidor do Ollama. Padrão: http://127.0.0.1:11434")
+    parser.add_argument("--outdir", default="runs/run_" + datetime.now().strftime("%Y%m%d_%H%M%S"), help="Diretório de saída para resultados")
+    parser.add_argument("--temperature", type=float, default=0.0, help="Temperatura do modelo (0 a 1)")
+    parser.add_argument("--seed", type=int, default=7, help="Semente para reprodutibilidade (se suportado)")
+    parser.add_argument("--timeout", type=float, default=120.0, help="Timeout (segundos) por amostra")
+    parser.add_argument("--limit", type=int, default=None, help="Opcional: processar somente as N primeiras linhas")
+    args = parser.parse_args()
 
+    # Diretório de saída
     ensure_dir(args.outdir)
-    prompts_path = os.path.join(os.path.dirname(__file__), "prompts", "sentiment_prompt.txt")
-    if not os.path.exists(prompts_path):
-        print(f"[ERRO] Prompt não encontrado em {prompts_path}", file=sys.stderr)
+
+    # Caminho do prompt do sistema
+    caminho_prompt = os.path.join(os.path.dirname(__file__), "prompts", "sentiment_prompt.txt")
+    if not os.path.exists(caminho_prompt):
+        print(f"[ERRO] Prompt não encontrado em {caminho_prompt}", file=sys.stderr)
         sys.exit(2)
 
-    # Carrega dados
+    # Lê CSV
     df = pd.read_csv(args.csv)
-    for col in ["artist", "song", "link", "text"]:
-        if col not in df.columns:
-            print(f"[ERRO] CSV deve conter a coluna '{col}'", file=sys.stderr)
+    for coluna in ["artist", "song", "link", "text"]:
+        if coluna not in df.columns:
+            print(f"[ERRO] CSV deve conter a coluna '{coluna}'", file=sys.stderr)
             sys.exit(3)
 
     if args.limit is not None and args.limit > 0:
         df = df.head(args.limit)
 
-    # Resultados
-    preds = []
-    metrics = {
+    # Estruturas de saída
+    predicoes = []
+    metricas = {
         "model": args.model,
         "base_url": args.base_url or "http://127.0.0.1:11434",
         "temperature": args.temperature,
         "seed": args.seed,
         "started_at": datetime.now().isoformat(),
         "num_samples": len(df),
-        "per_class_counts": {k: 0 for k in ["Positiva", "Neutra", "Negativa"]},
+        "per_class_counts": {k: 0 for k in ROTULOS_VALIDOS},
         "timings_sec": [],
         "ollama_eval": {
             "eval_durations_ms": [],
@@ -125,124 +170,131 @@ def main():
         },
     }
 
-    for idx, row in df.iterrows():
-        text = str(row["text"] or "").strip()
+    # Processamento linha a linha
+    for _, linha in df.iterrows():
+        texto = str(linha["text"] or "").strip()
         try:
-            label, info = classify_row(
-                text=text,
-                model=args.model,
+            rotulo, info = classificar_linha(
+                texto=texto,
+                modelo=args.model,
                 base_url=args.base_url,
-                system_prompt_path=prompts_path,
-                temperature=args.temperature,
-                seed=args.seed,
-                request_timeout=args.timeout,
+                caminho_prompt_sistema=caminho_prompt,
+                temperatura=args.temperature,
+                semente=args.seed,
+                tempo_limite=args.timeout,
             )
-        except Exception as e:
-            label, info = "Neutra", {"error": str(e), "inference_seconds": None}  # fallback e registro
+        except Exception as exc:
+            rotulo, info = "Neutra", {"error": str(exc), "inference_seconds": None}  # fallback + registro
 
-        if label not in VALID_LABELS:
-            # fallback extra protetor
-            label = "Neutra"
+        if rotulo not in ROTULOS_VALIDOS:
+            rotulo = "Neutra"
 
-        metrics["per_class_counts"][label] += 1
+        metricas["per_class_counts"][rotulo] += 1
         if info.get("inference_seconds") is not None:
-            metrics["timings_sec"].append(info["inference_seconds"])
+            metricas["timings_sec"].append(info["inference_seconds"])
 
-        # métricas específicas do Ollama (se disponíveis)
+        # Métricas internas do Ollama (se presentes)
         if "eval_duration_ms" in info:
-            metrics["ollama_eval"]["eval_durations_ms"].append(info["eval_duration_ms"])
+            metricas["ollama_eval"]["eval_durations_ms"].append(info["eval_duration_ms"])
         if "prompt_eval_duration_ms" in info:
-            metrics["ollama_eval"]["prompt_eval_durations_ms"].append(info["prompt_eval_duration_ms"])
+            metricas["ollama_eval"]["prompt_eval_durations_ms"].append(info["prompt_eval_duration_ms"])
         if "eval_count" in info:
-            metrics["ollama_eval"]["eval_counts"].append(info["eval_count"])
+            metricas["ollama_eval"]["eval_counts"].append(info["eval_count"])
         if "prompt_eval_count" in info:
-            metrics["ollama_eval"]["prompt_eval_counts"].append(info["prompt_eval_count"])
+            metricas["ollama_eval"]["prompt_eval_counts"].append(info["prompt_eval_count"])
 
-        preds.append({
-            "artist": row["artist"],
-            "song": row["song"],
-            "link": row["link"],
-            "text": text,
-            "predicted_sentiment": label,
+        predicoes.append({
+            "artist": linha["artist"],
+            "song": linha["song"],
+            "link": linha["link"],
+            "text": texto,
+            "predicted_sentiment": rotulo,
             "raw_info": info,
         })
 
-    metrics["ended_at"] = datetime.now().isoformat()
-    # Agregações simples
-    if metrics["timings_sec"]:
-        metrics["timing_summary"] = {
-            "avg": sum(metrics["timings_sec"]) / len(metrics["timings_sec"]),
-            "min": min(metrics["timings_sec"]),
-            "max": max(metrics["timings_sec"]),
+    # Consolidação de métricas
+    metricas["ended_at"] = datetime.now().isoformat()
+    if metricas["timings_sec"]:
+        metricas["timing_summary"] = {
+            "avg": sum(metricas["timings_sec"]) / len(metricas["timings_sec"]),
+            "min": min(metricas["timings_sec"]),
+            "max": max(metricas["timings_sec"]),
         }
     else:
-        metrics["timing_summary"] = {"avg": None, "min": None, "max": None}
+        metricas["timing_summary"] = {"avg": None, "min": None, "max": None}
 
-    out_preds_csv = os.path.join(args.outdir, "predicoes.csv")
-    out_preds_jsonl = os.path.join(args.outdir, "predicoes.jsonl")
-    out_metrics_json = os.path.join(args.outdir, "metrics.json")
-    out_chart = os.path.join(args.outdir, "class_counts.png")
-    out_report = os.path.join(args.outdir, "report.md")
+    # Caminhos de saída
+    caminho_predicoes_csv = os.path.join(args.outdir, "predicoes.csv")
+    caminho_predicoes_jsonl = os.path.join(args.outdir, "predicoes.jsonl")
+    caminho_metricas_json = os.path.join(args.outdir, "metrics.json")
+    caminho_grafico = os.path.join(args.outdir, "class_counts.png")
+    caminho_relatorio = os.path.join(args.outdir, "report.md")
 
-    # Salva CSV e JSONL
-    with open(out_preds_csv, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["artist", "song", "link", "predicted_sentiment"])
-        for p in preds:
-            w.writerow([p["artist"], p["song"], p["link"], p["predicted_sentiment"]])
+    # Salva CSV resumido de predições
+    with open(caminho_predicoes_csv, "w", encoding="utf-8", newline="") as fcsv:
+        writer = csv.writer(fcsv)
+        writer.writerow(["artist", "song", "link", "predicted_sentiment"])
+        for p in predicoes:
+            writer.writerow([p["artist"], p["song"], p["link"], p["predicted_sentiment"]])
 
-    with open(out_preds_jsonl, "w", encoding="utf-8") as f:
-        for p in preds:
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    # Salva JSONL detalhado
+    with open(caminho_predicoes_jsonl, "w", encoding="utf-8") as fjl:
+        for p in predicoes:
+            fjl.write(json.dumps(p, ensure_ascii=False) + "\n")
 
-    with open(out_metrics_json, "w", encoding="utf-8") as f:
-        json.dump(metrics, f, ensure_ascii=False, indent=2)
+    # Salva métricas
+    with open(caminho_metricas_json, "w", encoding="utf-8") as fm:
+        json.dump(metricas, fm, ensure_ascii=False, indent=2)
 
-    # Gráfico de barras simples
+    # Gráfico de barras por classe
     save_bar_chart(
-        counts=metrics["per_class_counts"],
+        counts=metricas["per_class_counts"],
         title="Distribuição das classes previstas",
-        out_path=out_chart
+        out_path=caminho_grafico
     )
 
-    # Gera report.md a partir de template
-    template_path = os.path.join(os.path.dirname(__file__), "eval_report_template.md")
+    # Relatório Markdown (usa template se existir)
+    caminho_template = os.path.join(os.path.dirname(__file__), "eval_report_template.md")
     try:
-        with open(template_path, "r", encoding="utf-8") as f:
-            template = f.read()
+        with open(caminho_template, "r", encoding="utf-8") as ft:
+            template = ft.read()
     except FileNotFoundError:
-        template = "# Relatório de Classificação\n\n" \
-                   "## Resumo\n\n" \
-                   "- Modelo: {model}\n- Amostras: {num_samples}\n\n" \
-                   "## Contagem por classe\n\n" \
-                   "{class_table}\n\n" \
-                   "## Métricas de desempenho\n\n" \
-                   "- Tempo médio por amostra (s): {avg_time}\n- Mín: {min_time}\n- Máx: {max_time}\n\n" \
-                   "## Observações\n\n" \
-                   "- Ajuste a temperatura/seed para estabilidade.\n" \
-                   "- Use modelos *instruct* se notar respostas verbosas.\n"
+        template = (
+            "# Relatório de Classificação\n\n"
+            "## Resumo\n\n"
+            "- Modelo: {model}\n- Amostras: {num_samples}\n\n"
+            "## Contagem por classe\n\n"
+            "{class_table}\n\n"
+            "## Métricas de desempenho\n\n"
+            "- Tempo médio por amostra (s): {avg_time}\n- Mín: {min_time}\n- Máx: {max_time}\n\n"
+            "## Observações\n\n"
+            "- Ajuste a temperatura/seed para estabilidade.\n"
+            "- Use modelos *instruct* se notar respostas verbosas.\n"
+        )
 
-    class_table = ""
-    for k, v in metrics["per_class_counts"].items():
-        class_table += f"- {k}: {v}\n"
+    tabela_classes = ""
+    for classe, qtd in metricas["per_class_counts"].items():
+        tabela_classes += f"- {classe}: {qtd}\n"
 
-    report = template.format(
-        model=metrics["model"],
-        num_samples=metrics["num_samples"],
-        class_table=class_table,
-        avg_time=(metrics["timing_summary"]["avg"] if metrics["timing_summary"]["avg"] is not None else "n/d"),
-        min_time=(metrics["timing_summary"]["min"] if metrics["timing_summary"]["min"] is not None else "n/d"),
-        max_time=(metrics["timing_summary"]["max"] if metrics["timing_summary"]["max"] is not None else "n/d"),
-        chart_path=os.path.basename(out_chart),
+    relatorio = template.format(
+        model=metricas["model"],
+        num_samples=metricas["num_samples"],
+        class_table=tabela_classes,
+        avg_time=(metricas["timing_summary"]["avg"] if metricas["timing_summary"]["avg"] is not None else "n/d"),
+        min_time=(metricas["timing_summary"]["min"] if metricas["timing_summary"]["min"] is not None else "n/d"),
+        max_time=(metricas["timing_summary"]["max"] if metricas["timing_summary"]["max"] is not None else "n/d"),
+        chart_path=os.path.basename(caminho_grafico),
     )
-    with open(out_report, "w", encoding="utf-8") as f:
-        f.write(report)
 
-    print(f"[OK] Predições: {out_preds_csv}")
-    print(f"[OK] Métricas:  {out_metrics_json}")
-    print(f"[OK] Gráfico:   {out_chart}")
-    print(f"[OK] Relatório: {out_report}")
+    with open(caminho_relatorio, "w", encoding="utf-8") as fr:
+        fr.write(relatorio)
+
+    # Logs finais
+    print(f"[OK] Predições: {caminho_predicoes_csv}")
+    print(f"[OK] Métricas:  {caminho_metricas_json}")
+    print(f"[OK] Gráfico:   {caminho_grafico}")
+    print(f"[OK] Relatório: {caminho_relatorio}")
 
 
 if __name__ == "__main__":
-    main()
+    principal()
